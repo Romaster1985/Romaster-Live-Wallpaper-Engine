@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.romaster.livewallengine.R
+import com.romaster.livewallengine.globals.SharedGlobalsStore
 
 /**
  * Diálogo centralizado de fórmulas estilo KLWP:
@@ -503,7 +504,58 @@ object FormulaEditorDialog {
                         "\$if(si(locked)=1 | si(land)=1, Special, Normal)\$"
                     )
                 )
+            ),
+            buildSharedGlobalsCategory(activity) { id, fallback -> sOr(id, fallback) }
+        )
+    }
+
+    private fun buildSharedGlobalsCategory(
+        activity: AppCompatActivity,
+        sOr: (Int, String) -> String
+    ): Category {
+        val snap = SharedGlobalsStore.snapshot()
+        val presets = mutableListOf<Preset>()
+        if (snap.isEmpty()) {
+            presets += Preset(
+                sOr(R.string.preset_gv_none, "No shared globals yet"),
+                "\$gv(example)\$",
+                sOr(R.string.preset_gv_none_desc, "Create one in the Globals tab")
             )
+            presets += Preset(
+                sOr(R.string.preset_gv_assign_example, "Assign example"),
+                "\$gv(example)<-1\$",
+                "0/1"
+            )
+        } else {
+            for ((name, value) in snap) {
+                val cur = if (value) "1" else "0"
+                presets += Preset(
+                    name,
+                    "\$gv($name)\$",
+                    "$cur"
+                )
+                presets += Preset(
+                    "$name ← 1",
+                    "\$gv($name)<-1\$",
+                    sOr(R.string.preset_gv_set_true, "set true")
+                )
+                presets += Preset(
+                    "$name ← 0",
+                    "\$gv($name)<-0\$",
+                    sOr(R.string.preset_gv_set_false, "set false")
+                )
+            }
+            presets += Preset(
+                sOr(R.string.preset_gv_if_example, "If + assign"),
+                "\$if(bi(level)<20, gv(bat_low)<-1, gv(bat_low)<-0)\$",
+                sOr(R.string.preset_gv_if_example_desc, "Assign from condition")
+            )
+        }
+        return Category(
+            "🌎",
+            sOr(R.string.formula_cat_globals, "Shared globals"),
+            sOr(R.string.formula_cat_desc_globals, "gv() — shared bools with Launcher"),
+            presets
         )
     }
 

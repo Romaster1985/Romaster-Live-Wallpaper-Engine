@@ -18,6 +18,7 @@
 
 package com.romaster.livewallengine.wallpaper
 
+import com.romaster.livewallengine.globals.SharedGlobalsStore
 import android.app.KeyguardManager
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
@@ -458,6 +459,15 @@ class GLWallpaperService : WallpaperService() {
                     visible,
                     ProjectManager.getProject()
                 )
+            } catch (_: Exception) {
+            }
+
+            try {
+                SharedGlobalsStore.init(this@GLWallpaperService)
+                SharedGlobalsStore.syncFromShared()
+                if (visible) {
+                    SharedGlobalsStore.evaluateAssignmentFormulas(this@GLWallpaperService)
+                }
             } catch (_: Exception) {
             }
 

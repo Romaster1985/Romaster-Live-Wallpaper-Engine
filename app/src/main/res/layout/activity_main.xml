@@ -118,6 +118,15 @@
             <!-- Proyecto -->
             <!-- ========================= -->
 
+            <!-- ========================= -->
+            <!-- Shared Globals -->
+            <!-- ========================= -->
+
+            <include
+                android:id="@+id/panelGlobals"
+                android:visibility="gone"
+                layout="@layout/layout_globals"/>
+
             <include
                 android:id="@+id/panelProject"
                 android:visibility="gone"

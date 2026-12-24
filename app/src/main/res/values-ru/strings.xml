@@ -624,4 +624,34 @@ Reddit · Patreon · Gmail</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">Общие глобальные переменные</string>
+    <string name="globals_tab_hint">Общие с Romaster Launcher. gv(имя) в формулах (1/0). Присвоение gv(имя)&lt;-1.</string>
+    <string name="globals_rename_title">Имя переменной</string>
+    <string name="globals_rename_failed">Не удалось переименовать</string>
+    <string name="globals_value_preview">Значение: %1$s</string>
+    <string name="globals_no_formula">Нет формулы присвоения</string>
+    <string name="globals_formula_button">Формула</string>
+    <string name="globals_formula_title">Формула / присвоение</string>
+    <string name="globals_manual_toggle">Ручное значение</string>
+    <string name="globals_delete">Удалить переменную</string>
+    <string name="globals_delete_title">Удалить</string>
+    <string name="globals_delete_message">Удалить переменную «%1$s» из общего файла?</string>
+    <string name="formula_cat_globals">Общие глобалы</string>
+    <string name="formula_cat_desc_globals">gv() — bool, общие с Launcher</string>
+    <string name="preset_gv_none">Пока нет глобалов</string>
+    <string name="preset_gv_none_desc">Создайте на вкладке Globals</string>
+    <string name="preset_gv_assign_example">Пример присвоения</string>
+    <string name="preset_gv_set_true">установить true</string>
+    <string name="preset_gv_set_false">установить false</string>
+    <string name="preset_gv_if_example">If + присвоить</string>
+    <string name="preset_gv_if_example_desc">Присвоить по условию</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">Режим синхронизации</string>
+    <string name="globals_mode_shared">Общий</string>
+    <string name="globals_mode_write">Только запись</string>
+    <string name="globals_mode_listen">Только чтение</string>
 </resources>

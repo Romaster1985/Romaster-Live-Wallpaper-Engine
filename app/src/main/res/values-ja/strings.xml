@@ -624,4 +624,34 @@ Apache 2.0 ライセンス</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">共有グローバル変数</string>
+    <string name="globals_tab_hint">Romaster Launcher と共有。数式で gv(名前) (1/0)。代入は gv(名前)&lt;-1。</string>
+    <string name="globals_rename_title">変数名</string>
+    <string name="globals_rename_failed">名前を変更できません</string>
+    <string name="globals_value_preview">値: %1$s</string>
+    <string name="globals_no_formula">代入式なし</string>
+    <string name="globals_formula_button">数式</string>
+    <string name="globals_formula_title">数式 / 代入</string>
+    <string name="globals_manual_toggle">手動の値</string>
+    <string name="globals_delete">変数を削除</string>
+    <string name="globals_delete_title">削除</string>
+    <string name="globals_delete_message">共有ファイルから変数「%1$s」を削除しますか？</string>
+    <string name="formula_cat_globals">共有グローバル</string>
+    <string name="formula_cat_desc_globals">gv() — Launcher と共有する bool</string>
+    <string name="preset_gv_none">まだグローバルがありません</string>
+    <string name="preset_gv_none_desc">Globals タブで作成</string>
+    <string name="preset_gv_assign_example">代入の例</string>
+    <string name="preset_gv_set_true">true にする</string>
+    <string name="preset_gv_set_false">false にする</string>
+    <string name="preset_gv_if_example">If + 代入</string>
+    <string name="preset_gv_if_example_desc">条件から代入</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">同期モード</string>
+    <string name="globals_mode_shared">共有</string>
+    <string name="globals_mode_write">書き込みのみ</string>
+    <string name="globals_mode_listen">受信のみ</string>
 </resources>

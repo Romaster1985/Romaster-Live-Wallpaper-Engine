@@ -624,4 +624,34 @@ Verbindung prüfen und erneut versuchen.</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">Geteilte globale Variablen</string>
+    <string name="globals_tab_hint">Geteilt mit Romaster Launcher. gv(name) in Formeln (1/0). Zuweisen mit gv(name)&lt;-1.</string>
+    <string name="globals_rename_title">Variablenname</string>
+    <string name="globals_rename_failed">Umbenennen fehlgeschlagen</string>
+    <string name="globals_value_preview">Wert: %1$s</string>
+    <string name="globals_no_formula">Keine Zuweisungsformel</string>
+    <string name="globals_formula_button">Formel</string>
+    <string name="globals_formula_title">Formel / Zuweisung</string>
+    <string name="globals_manual_toggle">Manueller Wert</string>
+    <string name="globals_delete">Variable löschen</string>
+    <string name="globals_delete_title">Löschen</string>
+    <string name="globals_delete_message">Variable „%1$s“ aus der freigegebenen Datei löschen?</string>
+    <string name="formula_cat_globals">Geteilte Globals</string>
+    <string name="formula_cat_desc_globals">gv() — Bools mit Launcher</string>
+    <string name="preset_gv_none">Noch keine Globals</string>
+    <string name="preset_gv_none_desc">In der Globals-Registerkarte erstellen</string>
+    <string name="preset_gv_assign_example">Zuweisungsbeispiel</string>
+    <string name="preset_gv_set_true">auf true setzen</string>
+    <string name="preset_gv_set_false">auf false setzen</string>
+    <string name="preset_gv_if_example">If + zuweisen</string>
+    <string name="preset_gv_if_example_desc">Nach Bedingung zuweisen</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">Synchronisationsmodus</string>
+    <string name="globals_mode_shared">Geteilt</string>
+    <string name="globals_mode_write">Nur schreiben</string>
+    <string name="globals_mode_listen">Nur zuhören</string>
 </resources>

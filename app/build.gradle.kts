@@ -21,9 +21,9 @@ android {
 
         targetSdk = 36
 
-        versionCode = 7
+        versionCode = 11
 
-        versionName = "1.0.0-beta3"
+        versionName = "1.0.0-beta7"
     }
 
     buildTypes {

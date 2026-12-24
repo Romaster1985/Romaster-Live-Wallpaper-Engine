@@ -624,4 +624,34 @@ Apache 2.0 许可证</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">共享全局变量</string>
+    <string name="globals_tab_hint">与 Romaster Launcher 共享。在公式中使用 gv(名称)（1/0）。赋值：gv(名称)&lt;-1。</string>
+    <string name="globals_rename_title">变量名</string>
+    <string name="globals_rename_failed">无法重命名</string>
+    <string name="globals_value_preview">值：%1$s</string>
+    <string name="globals_no_formula">无赋值公式</string>
+    <string name="globals_formula_button">公式</string>
+    <string name="globals_formula_title">公式 / 赋值</string>
+    <string name="globals_manual_toggle">手动值</string>
+    <string name="globals_delete">删除变量</string>
+    <string name="globals_delete_title">删除</string>
+    <string name="globals_delete_message">从共享文件删除变量“%1$s”？</string>
+    <string name="formula_cat_globals">共享全局</string>
+    <string name="formula_cat_desc_globals">gv() — 与启动器共享的布尔值</string>
+    <string name="preset_gv_none">尚无全局变量</string>
+    <string name="preset_gv_none_desc">在 Globals 标签中创建</string>
+    <string name="preset_gv_assign_example">赋值示例</string>
+    <string name="preset_gv_set_true">设为 true</string>
+    <string name="preset_gv_set_false">设为 false</string>
+    <string name="preset_gv_if_example">If + 赋值</string>
+    <string name="preset_gv_if_example_desc">按条件赋值</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">同步模式</string>
+    <string name="globals_mode_shared">共享</string>
+    <string name="globals_mode_write">仅写入</string>
+    <string name="globals_mode_listen">仅监听</string>
 </resources>

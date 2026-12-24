@@ -624,4 +624,34 @@ Vérifiez la connexion et réessayez.</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">Variables globales partagées</string>
+    <string name="globals_tab_hint">Partagées avec Romaster Launcher. Utilisez gv(nom) (1/0). Assignez avec gv(nom)&lt;-1.</string>
+    <string name="globals_rename_title">Nom de la variable</string>
+    <string name="globals_rename_failed">Impossible de renommer</string>
+    <string name="globals_value_preview">Valeur : %1$s</string>
+    <string name="globals_no_formula">Pas de formule d’assignation</string>
+    <string name="globals_formula_button">Formule</string>
+    <string name="globals_formula_title">Formule / assignation</string>
+    <string name="globals_manual_toggle">Valeur manuelle</string>
+    <string name="globals_delete">Supprimer la variable</string>
+    <string name="globals_delete_title">Supprimer</string>
+    <string name="globals_delete_message">Supprimer la variable « %1$s » du fichier partagé ?</string>
+    <string name="formula_cat_globals">Globales partagées</string>
+    <string name="formula_cat_desc_globals">gv() — booléens partagés avec le Launcher</string>
+    <string name="preset_gv_none">Pas encore de globales</string>
+    <string name="preset_gv_none_desc">Créez-en une dans l’onglet Globals</string>
+    <string name="preset_gv_assign_example">Exemple d’assignation</string>
+    <string name="preset_gv_set_true">mettre à true</string>
+    <string name="preset_gv_set_false">mettre à false</string>
+    <string name="preset_gv_if_example">If + assigner</string>
+    <string name="preset_gv_if_example_desc">Assigner selon une condition</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">Mode de synchronisation</string>
+    <string name="globals_mode_shared">Partagé</string>
+    <string name="globals_mode_write">Écriture seule</string>
+    <string name="globals_mode_listen">Écoute seule</string>
 </resources>

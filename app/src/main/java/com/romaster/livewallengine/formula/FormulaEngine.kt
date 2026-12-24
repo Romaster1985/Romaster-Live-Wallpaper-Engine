@@ -27,6 +27,7 @@ import java.util.Calendar
 import java.util.Locale
 import com.romaster.livewallengine.weather.WeatherProvider
 import com.romaster.livewallengine.media.MusicInfoProvider
+import com.romaster.livewallengine.globals.SharedGlobalsStore
 
 /**
  * Motor de fórmulas estilo KLWP.
@@ -313,6 +314,47 @@ object FormulaEngine {
                         val args = input.substring(j + 1, argsEnd)
                         // Expandir primero args anidados (df dentro de tc, etc.)
                         val expandedArgs = expandFunctions(args, context)
+
+                        // Asignación: gv(nombre)<-expr  → set + devolver 0/1
+                        if (name == "gv") {
+                            var k = argsEnd + 1
+                            while (k < n && input[k].isWhitespace()) k++
+                            if (k + 1 < n && input[k] == '<' && input[k + 1] == '-') {
+                                k += 2
+                                while (k < n && input[k].isWhitespace()) k++
+                                val valStart = k
+                                var depth = 0
+                                var inQ = false
+                                while (k < n) {
+                                    val c = input[k]
+                                    when {
+                                        c == '"' -> inQ = !inQ
+                                        !inQ && c == '(' -> depth++
+                                        !inQ && c == ')' -> {
+                                            if (depth == 0) break
+                                            depth--
+                                        }
+                                        !inQ && depth == 0 && (c == ',' || c == '$') -> break
+                                    }
+                                    k++
+                                }
+                                val valExpr = input.substring(valStart, k).trim()
+                                val varName = unquote(expandedArgs).trim()
+                                val boolVal = parseBoolish(valExpr, context)
+                                if (varName.isNotEmpty()) {
+                                    SharedGlobalsStore.setBool(
+                                        context,
+                                        varName,
+                                        boolVal,
+                                        SharedGlobalsStore.SOURCE_LIVEWALL
+                                    )
+                                }
+                                out.append(if (boolVal) "1" else "0")
+                                i = k
+                                continue
+                            }
+                        }
+
                         out.append(evalFunction(name, expandedArgs, context))
                         i = argsEnd + 1
                         continue
@@ -325,7 +367,22 @@ object FormulaEngine {
         return out.toString()
     }
 
-    private val KNOWN_FUNCS = setOf("df", "bi", "if", "wi", "si", "tc", "mu", "tf", "nc", "rm", "wf", "mi")
+    /** Interpreta true/false/1/0 o expresión numérica como bool. */
+    private fun parseBoolish(raw: String, context: Context?): Boolean {
+        val t = raw.trim()
+        if (t.equals("true", ignoreCase = true)) return true
+        if (t.equals("false", ignoreCase = true)) return false
+        return try {
+            argAsNumber(t, context) != 0.0
+        } catch (_: Exception) {
+            val expanded = expandGlobals(expandFunctions(t, context), context).trim()
+            expanded == "1" || expanded.equals("true", ignoreCase = true)
+        }
+    }
+
+    private val KNOWN_FUNCS = setOf(
+        "df", "bi", "if", "wi", "si", "tc", "mu", "tf", "nc", "rm", "wf", "mi", "gv"
+    )
 
     private fun evalFunction(fn: String, args: String, context: Context?): String {
         return when (fn) {
@@ -341,8 +398,17 @@ object FormulaEngine {
             "rm" -> evalResourceMonitor(args.trim(), context)
             "wf" -> evalWeatherForecast(args, context)
             "mi" -> evalMusic(args.trim(), context)
+            "gv" -> evalGlobalVar(args.trim(), context)
             else -> "$fn($args)"
         }
+    }
+
+    /** Lectura: gv(nombre) → "1" / "0". */
+    private fun evalGlobalVar(args: String, context: Context?): String {
+        val name = unquote(args).trim()
+        if (name.isEmpty()) return "0"
+        val v = SharedGlobalsStore.getBool(name)
+        return if (v) "1" else "0"
     }
 
     private fun unquote(s: String): String {

@@ -624,4 +624,34 @@ Controlla la connessione e riprova.</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">Variabili globali condivise</string>
+    <string name="globals_tab_hint">Condivise con Romaster Launcher. Usa gv(nome) (1/0). Assegna con gv(nome)&lt;-1.</string>
+    <string name="globals_rename_title">Nome variabile</string>
+    <string name="globals_rename_failed">Impossibile rinominare</string>
+    <string name="globals_value_preview">Valore: %1$s</string>
+    <string name="globals_no_formula">Nessuna formula di assegnazione</string>
+    <string name="globals_formula_button">Formula</string>
+    <string name="globals_formula_title">Formula / assegnazione</string>
+    <string name="globals_manual_toggle">Valore manuale</string>
+    <string name="globals_delete">Elimina variabile</string>
+    <string name="globals_delete_title">Elimina</string>
+    <string name="globals_delete_message">Eliminare la variabile “%1$s” dal file condiviso?</string>
+    <string name="formula_cat_globals">Globali condivise</string>
+    <string name="formula_cat_desc_globals">gv() — bool condivisi con il Launcher</string>
+    <string name="preset_gv_none">Nessuna globale ancora</string>
+    <string name="preset_gv_none_desc">Creane una nella scheda Globals</string>
+    <string name="preset_gv_assign_example">Esempio di assegnazione</string>
+    <string name="preset_gv_set_true">imposta true</string>
+    <string name="preset_gv_set_false">imposta false</string>
+    <string name="preset_gv_if_example">If + assegna</string>
+    <string name="preset_gv_if_example_desc">Assegna in base alla condizione</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">Modalità di sincronizzazione</string>
+    <string name="globals_mode_shared">Condiviso</string>
+    <string name="globals_mode_write">Solo scrittura</string>
+    <string name="globals_mode_listen">Solo ascolto</string>
 </resources>

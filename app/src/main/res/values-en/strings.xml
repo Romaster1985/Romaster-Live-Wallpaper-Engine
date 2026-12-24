@@ -672,4 +672,34 @@ Check your connection and try again.</string>
     <string name="preset_wf_icon1">Icon tomorrow</string>
     <string name="preset_wf_temp0">Avg temp today</string>
     <string name="preset_if_locked">Locked</string>
+
+    <!-- Shared globals (Launcher bridge) -->
+    <string name="tab_globals">🌎 Globals</string>
+    <string name="globals_tab_title">Shared global variables</string>
+    <string name="globals_tab_hint">Shared with Romaster Launcher. Use gv(name) in formulas (1/0). Assign with gv(name)&lt;-1.</string>
+    <string name="globals_rename_title">Variable name</string>
+    <string name="globals_rename_failed">Could not rename (already exists?)</string>
+    <string name="globals_value_preview">Value: %1$s</string>
+    <string name="globals_no_formula">No assignment formula</string>
+    <string name="globals_formula_button">Formula</string>
+    <string name="globals_formula_title">Formula / assignment</string>
+    <string name="globals_manual_toggle">Manual value</string>
+    <string name="globals_delete">Delete variable</string>
+    <string name="globals_delete_title">Delete</string>
+    <string name="globals_delete_message">Delete variable “%1$s” from the shared file?</string>
+    <string name="formula_cat_globals">Shared globals</string>
+    <string name="formula_cat_desc_globals">gv() — shared bools with Launcher</string>
+    <string name="preset_gv_none">No shared globals yet</string>
+    <string name="preset_gv_none_desc">Create one in the Globals tab</string>
+    <string name="preset_gv_assign_example">Assign example</string>
+    <string name="preset_gv_set_true">set true</string>
+    <string name="preset_gv_set_false">set false</string>
+    <string name="preset_gv_if_example">If + assign</string>
+    <string name="preset_gv_if_example_desc">Assign from condition</string>
+
+    <!-- Shared globals sync modes -->
+    <string name="globals_sync_mode">Sync mode</string>
+    <string name="globals_mode_shared">Shared</string>
+    <string name="globals_mode_write">Write only</string>
+    <string name="globals_mode_listen">Listen only</string>
 </resources>

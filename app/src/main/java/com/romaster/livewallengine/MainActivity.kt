@@ -106,6 +106,7 @@ import com.romaster.livewallengine.model.AnimationAction
 import com.romaster.livewallengine.model.ClockHand
 import com.romaster.livewallengine.model.ClockHandMotion
 import com.romaster.livewallengine.formula.FormulaEngine
+import com.romaster.livewallengine.globals.SharedGlobalsStore
 import com.romaster.livewallengine.formula.FormulaEditorDialog
 import com.romaster.livewallengine.media.MusicInfoProvider
 import com.romaster.livewallengine.image.FormulaImageCache
@@ -149,6 +150,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var panelWidgets: View
     private lateinit var panelAnimations: View
     private lateinit var panelEffects: View
+    private lateinit var panelGlobals: View
     private lateinit var panelClock: View
     
     private lateinit var panelProject: View
@@ -226,6 +228,7 @@ class MainActivity : AppCompatActivity() {
             setupWidgetsTab()
             setupAnimationsTab()
             setupEffectsTab()
+            setupGlobalsTab()
             setupProjectTab()
             setupSettingsTab()
             setupColorButtons()
@@ -276,6 +279,7 @@ class MainActivity : AppCompatActivity() {
         panelWidgets = findViewById(R.id.panelWidgets)
         panelAnimations = findViewById(R.id.panelAnimations)
         panelEffects = findViewById(R.id.panelEffects)
+        panelGlobals = findViewById(R.id.panelGlobals)
     
         panelProject = findViewById(R.id.panelProject)
         panelSettings = findViewById(R.id.panelSettings)
@@ -321,6 +325,11 @@ class MainActivity : AppCompatActivity() {
             tabLayout.newTab()
                 .setText(getString(R.string.tab_effects))
         )
+
+        tabLayout.addTab(
+            tabLayout.newTab()
+                .setText(getString(R.string.tab_globals))
+        )
     
         tabLayout.addTab(
             tabLayout.newTab()
@@ -345,6 +354,7 @@ class MainActivity : AppCompatActivity() {
         panelWidgets.visibility = View.GONE
         panelAnimations.visibility = View.GONE
         panelEffects.visibility = View.GONE
+        panelGlobals.visibility = View.GONE
         panelProject.visibility = View.GONE
         panelSettings.visibility = View.GONE
     
@@ -364,6 +374,7 @@ class MainActivity : AppCompatActivity() {
                     panelWidgets.visibility = View.GONE
                     panelAnimations.visibility = View.GONE
                     panelEffects.visibility = View.GONE
+                    panelGlobals.visibility = View.GONE
                     panelProject.visibility = View.GONE
                     panelSettings.visibility = View.GONE
     
@@ -376,8 +387,9 @@ class MainActivity : AppCompatActivity() {
                         5 -> panelWidgets.visibility = View.VISIBLE
                         6 -> panelAnimations.visibility = View.VISIBLE
                         7 -> panelEffects.visibility = View.VISIBLE
-                        8 -> panelProject.visibility = View.VISIBLE
-                        9 -> panelSettings.visibility = View.VISIBLE
+                        8 -> panelGlobals.visibility = View.VISIBLE
+                        9 -> panelProject.visibility = View.VISIBLE
+                        10 -> panelSettings.visibility = View.VISIBLE
                     }
                 }
     
@@ -3442,6 +3454,274 @@ private fun showFadeDurationDialog(
 
     // ========================= Efectos =========================
 
+
+    // ========================= Globales compartidas =========================
+
+    private val globalsListener: () -> Unit = {
+        runOnUiThread {
+            try {
+                rebuildGlobalVarCards()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun setupGlobalsTab() {
+        SharedGlobalsStore.init(this)
+        SharedGlobalsStore.addListener(globalsListener)
+        val addBtn = findViewById<View>(R.id.buttonAddGlobalVar)
+        addBtn.isClickable = true
+        addBtn.isFocusable = true
+        addBtn.setOnClickListener { addGlobalVar() }
+        rebuildGlobalVarCards()
+    }
+
+    private fun addGlobalVar() {
+        val existing = SharedGlobalsStore.names().toSet()
+        var n = 1
+        var name = "Global$n"
+        while (existing.contains(name)) {
+            n++
+            name = "Global$n"
+        }
+        SharedGlobalsStore.ensureVar(this, name, false)
+        rebuildGlobalVarCards()
+    }
+
+    private fun rebuildGlobalVarCards() {
+        val container = findViewById<LinearLayout>(R.id.containerGlobalVars) ?: return
+        container.removeAllViews()
+        // Merge obligatorio de todos los shards antes de listar
+        SharedGlobalsStore.syncFromShared()
+        val snap = SharedGlobalsStore.snapshot()
+        // Unión completa: si el merge trajo claves, deben verse aquí
+        for ((name, value) in snap) {
+            container.addView(buildGlobalVarCard(name, value))
+        }
+    }
+
+    private fun buildGlobalVarCard(varName: String, value: Boolean): View {
+        val density = resources.displayMetrics.density
+        val card = com.google.android.material.card.MaterialCardView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).also { it.bottomMargin = (10 * density).toInt() }
+            radius = 12 * density
+            cardElevation = 2 * density
+        }
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(
+                (14 * density).toInt(),
+                (12 * density).toInt(),
+                (14 * density).toInt(),
+                (12 * density).toInt()
+            )
+        }
+        card.addView(root)
+
+        val titleTv = TextView(this).apply {
+            text = varName
+            textSize = 16f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0x18FFFFFF)
+                cornerRadius = 8 * density
+            }
+            setPadding(
+                (10 * density).toInt(),
+                (8 * density).toInt(),
+                (10 * density).toInt(),
+                (8 * density).toInt()
+            )
+            setOnClickListener {
+                val input = android.widget.EditText(this@MainActivity).apply {
+                    setText(varName)
+                    setSelection(text.length)
+                    inputType = android.text.InputType.TYPE_CLASS_TEXT
+                }
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(getString(R.string.globals_rename_title))
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        val newName = input.text.toString().trim()
+                        if (newName.isNotEmpty() && newName != varName) {
+                            if (!SharedGlobalsStore.renameVar(this@MainActivity, varName, newName)) {
+                                android.widget.Toast.makeText(
+                                    this@MainActivity,
+                                    getString(R.string.globals_rename_failed),
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                            rebuildGlobalVarCards()
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+        root.addView(titleTv)
+
+        val meta = SharedGlobalsStore.getMeta(varName)
+        val mode = SharedGlobalsStore.getSyncMode(this, varName)
+        val ownerLabel = when (meta.owner) {
+            SharedGlobalsStore.SOURCE_LAUNCHER -> "launcher"
+            SharedGlobalsStore.SOURCE_LIVEWALL -> "livewall"
+            else -> "shared"
+        }
+        val previewTv = TextView(this).apply {
+            text = getString(
+                R.string.globals_value_preview,
+                if (value) "1 (true)" else "0 (false)"
+            ) + "  ·  owner=" + ownerLabel
+            textSize = 14f
+            alpha = 0.9f
+            setPadding(0, (8 * density).toInt(), 0, (4 * density).toInt())
+        }
+        root.addView(previewTv)
+
+        // Sync mode: botón + diálogo (Spinner dentro de ScrollView se cierra solo)
+        val modeLabel = TextView(this).apply {
+            text = getString(R.string.globals_sync_mode)
+            textSize = 13f
+            setPadding(0, (6 * density).toInt(), 0, (4 * density).toInt())
+        }
+        root.addView(modeLabel)
+
+        val modeLabels = arrayOf(
+            getString(R.string.globals_mode_shared),
+            getString(R.string.globals_mode_write),
+            getString(R.string.globals_mode_listen)
+        )
+        val modeValues = arrayOf(
+            SharedGlobalsStore.SyncMode.SHARED,
+            SharedGlobalsStore.SyncMode.WRITE,
+            SharedGlobalsStore.SyncMode.LISTEN
+        )
+        fun modeIndex(m: SharedGlobalsStore.SyncMode): Int = when (m) {
+            SharedGlobalsStore.SyncMode.WRITE -> 1
+            SharedGlobalsStore.SyncMode.LISTEN -> 2
+            else -> 0
+        }
+        val modeBtn = com.google.android.material.button.MaterialButton(
+            this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply {
+            text = modeLabels[modeIndex(mode)]
+            isAllCaps = false
+            setOnClickListener {
+                var selected = modeIndex(
+                    SharedGlobalsStore.getSyncMode(this@MainActivity, varName)
+                )
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(getString(R.string.globals_sync_mode))
+                    .setSingleChoiceItems(modeLabels, selected) { _, which ->
+                        selected = which
+                    }
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        val chosen = modeValues[selected]
+                        if (chosen != SharedGlobalsStore.getSyncMode(this@MainActivity, varName)) {
+                            SharedGlobalsStore.setSyncMode(this@MainActivity, varName, chosen)
+                            rebuildGlobalVarCards()
+                        }
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+        root.addView(modeBtn)
+
+        val formula = SharedGlobalsStore.getFormula(this, varName).orEmpty()
+        val formulaPreview = TextView(this).apply {
+            text = if (formula.isBlank()) {
+                getString(R.string.globals_no_formula)
+            } else {
+                try {
+                    FormulaEngine.evaluate(formula, this@MainActivity)
+                } catch (_: Exception) {
+                    formula
+                }
+            }
+            textSize = 12f
+            alpha = 0.75f
+            setPadding(0, (8 * density).toInt(), 0, (6 * density).toInt())
+        }
+        root.addView(formulaPreview)
+
+        val formulaBtn = com.google.android.material.button.MaterialButton(this).apply {
+            text = getString(R.string.globals_formula_button)
+            isAllCaps = false
+            isEnabled = mode != SharedGlobalsStore.SyncMode.LISTEN
+            setOnClickListener {
+                FormulaEditorDialog.show(
+                    this@MainActivity,
+                    getString(R.string.globals_formula_title),
+                    SharedGlobalsStore.getFormula(this@MainActivity, varName).orEmpty()
+                ) { fx ->
+                    SharedGlobalsStore.setFormula(this@MainActivity, varName, fx)
+                    try {
+                        FormulaEngine.evaluate(fx, this@MainActivity)
+                    } catch (_: Exception) {
+                    }
+                    rebuildGlobalVarCards()
+                }
+            }
+        }
+        root.addView(formulaBtn)
+
+        val toggleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        val toggleLabel = TextView(this).apply {
+            text = getString(R.string.globals_manual_toggle)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val switch = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
+            isChecked = value
+            isEnabled = mode != SharedGlobalsStore.SyncMode.LISTEN
+            setOnCheckedChangeListener { _, checked ->
+                if (mode == SharedGlobalsStore.SyncMode.LISTEN) return@setOnCheckedChangeListener
+                SharedGlobalsStore.setBool(
+                    this@MainActivity,
+                    varName,
+                    checked,
+                    SharedGlobalsStore.SOURCE_LIVEWALL
+                )
+                previewTv.text = getString(
+                    R.string.globals_value_preview,
+                    if (checked) "1 (true)" else "0 (false)"
+                )
+            }
+        }
+        toggleRow.addView(toggleLabel)
+        toggleRow.addView(switch)
+        root.addView(toggleRow)
+
+        val delBtn = com.google.android.material.button.MaterialButton(
+            this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply {
+            text = getString(R.string.globals_delete)
+            isAllCaps = false
+            setTextColor(0xFFFF5252.toInt())
+            setOnClickListener {
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
+                    .setTitle(getString(R.string.globals_delete_title))
+                    .setMessage(getString(R.string.globals_delete_message, varName))
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        SharedGlobalsStore.removeVar(this@MainActivity, varName)
+                        rebuildGlobalVarCards()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+        root.addView(delBtn)
+
+        return card
+    }
+
+
     private fun setupEffectsTab() {
         val addBtn = findViewById<View>(R.id.buttonAddEffectLayer)
         addBtn.isClickable = true
@@ -5632,6 +5912,45 @@ private fun showFadeDurationDialog(
             MusicInfoProvider.refresh(this)
         } catch (_: Exception) {
         }
+        try {
+            SharedGlobalsStore.syncFromShared()
+            SharedGlobalsStore.evaluateAssignmentFormulas(this)
+            if (::panelGlobals.isInitialized) {
+                rebuildGlobalVarCards()
+            }
+        } catch (_: Exception) {
+        }
+        startGlobalsTicker()
+    }
+
+    override fun onPause() {
+        stopGlobalsTicker()
+        super.onPause()
+    }
+
+    private var globalsTicker: Runnable? = null
+
+    private fun startGlobalsTicker() {
+        stopGlobalsTicker()
+        val r = object : Runnable {
+            override fun run() {
+                try {
+                    SharedGlobalsStore.evaluateAssignmentFormulas(this@MainActivity)
+                    if (::panelGlobals.isInitialized && panelGlobals.visibility == View.VISIBLE) {
+                        rebuildGlobalVarCards()
+                    }
+                } catch (_: Exception) {
+                }
+                panelVideo.postDelayed(this, 1500L)
+            }
+        }
+        globalsTicker = r
+        panelVideo.postDelayed(r, 1500L)
+    }
+
+    private fun stopGlobalsTicker() {
+        globalsTicker?.let { runCatching { panelVideo.removeCallbacks(it) } }
+        globalsTicker = null
     }
 
     private fun showPreferredMusicPlayerDialog() {
