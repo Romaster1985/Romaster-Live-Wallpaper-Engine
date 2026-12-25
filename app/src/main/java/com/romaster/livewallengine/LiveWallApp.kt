@@ -22,7 +22,7 @@ import android.app.Application
 import com.romaster.livewallengine.globals.SharedGlobalsStore
 
 /**
- * Application: registra el receiver de globales compartidas y carga globals.json.
+ * Application: inicializa el cliente de globales compartidas (ContentProvider del Launcher).
  * Debe estar declarado en AndroidManifest (android:name=".LiveWallApp").
  */
 class LiveWallApp : Application() {

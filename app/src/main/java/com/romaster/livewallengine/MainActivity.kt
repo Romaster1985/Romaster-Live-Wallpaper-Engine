@@ -3491,12 +3491,10 @@ private fun showFadeDurationDialog(
     private fun rebuildGlobalVarCards() {
         val container = findViewById<LinearLayout>(R.id.containerGlobalVars) ?: return
         container.removeAllViews()
-        // Merge obligatorio de todos los shards antes de listar
+        // Lista desde ContentProvider del Launcher (unión completa)
         SharedGlobalsStore.syncFromShared()
-        val snap = SharedGlobalsStore.snapshot()
-        // Unión completa: si el merge trajo claves, deben verse aquí
-        for ((name, value) in snap) {
-            container.addView(buildGlobalVarCard(name, value))
+        for (g in SharedGlobalsStore.listGlobals()) {
+            container.addView(buildGlobalVarCard(g.name, g.value))
         }
     }
 
@@ -3563,73 +3561,16 @@ private fun showFadeDurationDialog(
         }
         root.addView(titleTv)
 
-        val meta = SharedGlobalsStore.getMeta(varName)
-        val mode = SharedGlobalsStore.getSyncMode(this, varName)
-        val ownerLabel = when (meta.owner) {
-            SharedGlobalsStore.SOURCE_LAUNCHER -> "launcher"
-            SharedGlobalsStore.SOURCE_LIVEWALL -> "livewall"
-            else -> "shared"
-        }
         val previewTv = TextView(this).apply {
             text = getString(
                 R.string.globals_value_preview,
                 if (value) "1 (true)" else "0 (false)"
-            ) + "  ·  owner=" + ownerLabel
+            )
             textSize = 14f
             alpha = 0.9f
             setPadding(0, (8 * density).toInt(), 0, (4 * density).toInt())
         }
         root.addView(previewTv)
-
-        // Sync mode: botón + diálogo (Spinner dentro de ScrollView se cierra solo)
-        val modeLabel = TextView(this).apply {
-            text = getString(R.string.globals_sync_mode)
-            textSize = 13f
-            setPadding(0, (6 * density).toInt(), 0, (4 * density).toInt())
-        }
-        root.addView(modeLabel)
-
-        val modeLabels = arrayOf(
-            getString(R.string.globals_mode_shared),
-            getString(R.string.globals_mode_write),
-            getString(R.string.globals_mode_listen)
-        )
-        val modeValues = arrayOf(
-            SharedGlobalsStore.SyncMode.SHARED,
-            SharedGlobalsStore.SyncMode.WRITE,
-            SharedGlobalsStore.SyncMode.LISTEN
-        )
-        fun modeIndex(m: SharedGlobalsStore.SyncMode): Int = when (m) {
-            SharedGlobalsStore.SyncMode.WRITE -> 1
-            SharedGlobalsStore.SyncMode.LISTEN -> 2
-            else -> 0
-        }
-        val modeBtn = com.google.android.material.button.MaterialButton(
-            this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle
-        ).apply {
-            text = modeLabels[modeIndex(mode)]
-            isAllCaps = false
-            setOnClickListener {
-                var selected = modeIndex(
-                    SharedGlobalsStore.getSyncMode(this@MainActivity, varName)
-                )
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MainActivity)
-                    .setTitle(getString(R.string.globals_sync_mode))
-                    .setSingleChoiceItems(modeLabels, selected) { _, which ->
-                        selected = which
-                    }
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        val chosen = modeValues[selected]
-                        if (chosen != SharedGlobalsStore.getSyncMode(this@MainActivity, varName)) {
-                            SharedGlobalsStore.setSyncMode(this@MainActivity, varName, chosen)
-                            rebuildGlobalVarCards()
-                        }
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
-        }
-        root.addView(modeBtn)
 
         val formula = SharedGlobalsStore.getFormula(this, varName).orEmpty()
         val formulaPreview = TextView(this).apply {
@@ -3651,7 +3592,6 @@ private fun showFadeDurationDialog(
         val formulaBtn = com.google.android.material.button.MaterialButton(this).apply {
             text = getString(R.string.globals_formula_button)
             isAllCaps = false
-            isEnabled = mode != SharedGlobalsStore.SyncMode.LISTEN
             setOnClickListener {
                 FormulaEditorDialog.show(
                     this@MainActivity,
@@ -3679,9 +3619,7 @@ private fun showFadeDurationDialog(
         }
         val switch = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
             isChecked = value
-            isEnabled = mode != SharedGlobalsStore.SyncMode.LISTEN
             setOnCheckedChangeListener { _, checked ->
-                if (mode == SharedGlobalsStore.SyncMode.LISTEN) return@setOnCheckedChangeListener
                 SharedGlobalsStore.setBool(
                     this@MainActivity,
                     varName,
