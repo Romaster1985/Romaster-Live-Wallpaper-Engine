@@ -4,11 +4,11 @@
   <img src="pictures/imagen_10.png" alt="Romaster LiveWall Engine" width="360"/>
 </p>
 
-**Motor y editor de live wallpapers para Android** con video de fondo, video overlay, capas de imagen, **widgets con fórmulas (estilo KLWP)**, **widgets de progreso**, **efectos por capa** (saturación, matiz, tinte, máscara de recorte…), **sistema de animaciones** (reacciones + acciones), reloj avanzado (cristal, reflejo, fuentes variables, multicolor), reproducción reactiva al bloqueo, detección de **música en reproducción**, galerías online y proyectos importables/exportables.
+**Motor y editor de live wallpapers para Android** con video de fondo, video overlay, capas de imagen, **widgets con fórmulas (estilo KLWP)**, **widgets de progreso**, **efectos por capa** (saturación, matiz, tinte, máscara de recorte…), **sistema de animaciones** (reacciones + acciones), reloj avanzado (cristal, reflejo, fuentes variables, multicolor), reproducción reactiva al bloqueo, detección de **música en reproducción**, **variables globales compartidas con Romaster Launcher**, galerías online y proyectos importables/exportables.
 
-> Crea fondos animados con varias capas, chroma key, audio independiente, ping-pong, crossfade de loops, soft start, widgets de hora/batería/clima y comportamientos distintos cuando el teléfono está bloqueado o desbloqueado.
+> Crea fondos animados con varias capas, chroma key, audio independiente, ping-pong, crossfade de loops, soft start, widgets de hora/batería/clima y comportamientos distintos cuando el teléfono está bloqueado o desbloqueado. Combinado con **Romaster Launcher**, un interruptor del escritorio puede activar o desactivar animaciones y efectos del wallpaper en tiempo real.
 
-**Versión actual:** `1.0.0-beta3` (versionCode 7)
+**Versión actual:** `1.0.0-beta9` (versionCode 13)
 
 <p align="center">
   <img src="pictures/imagen_1.png" alt="Editor con preview en vivo" width="280"/>
@@ -32,6 +32,37 @@
 <p align="center">
   <img src="pictures/imagen_3.png" alt="Composición de capas" width="320"/>
 </p>
+
+### Variables globales compartidas (Romaster Launcher ↔ LiveWall)
+
+LiveWall y **Romaster Launcher** comparten las **mismas variables booleanas** en tiempo real. Creás un bool en una app y aparece en la otra; el valor se puede cambiar desde cualquiera de las dos.
+
+| | |
+|---|---|
+| **Transporte** | ContentProvider del Launcher (`content://com.romaster.launcher.sharedglobals/bools`) + ContentObserver |
+| **Permiso** | `com.romaster.permission.SHARED_GLOBALS` (mismo certificado de firma) |
+| **Tab Globals** | Lista unificada, switch on/off, fórmula de asignación opcional, crear / renombrar / eliminar |
+| **Fórmulas** | Lectura `$gv(Nombre)$` → `1`/`0`; asignación `$gv(Nombre)<-1$` / `<-0$` |
+
+Uso típico: un widget del Launcher actúa como interruptor en el escritorio; una animación o efecto del wallpaper reacciona con `$gv(Wallpaper SW)$`.
+
+<p align="center">
+  <img src="pictures/20270101_153546.jpg" alt="Launcher + LiveWall" width="480"/>
+</p>
+
+<p align="center">
+  <img src="pictures/20270101_145534.jpg" alt="Global creada en Launcher aparece en LiveWall" width="480"/>
+</p>
+
+<p align="center">
+  <img src="pictures/20270101_151702.jpg" alt="Fórmula gv en animaciones" width="480"/>
+</p>
+
+<p align="center">
+  <img src="pictures/20270101_143100.jpg" alt="Wallpaper ANIM ON vs OFF" width="480"/>
+</p>
+
+**Requisitos:** Romaster Launcher ≥ 1.9.279, misma firma, instalar el Launcher primero.
 
 ### Reproducción reactiva (Playback)
 
@@ -90,7 +121,7 @@ Ideal para personajes o escenas que “duermen” en la pantalla de bloqueo y �
 
 Capa de texto/fórmulas inspirada en KLWP/KWGT:
 
-- Fórmulas entre `$ ... $` con funciones `df`, `bi`, `wi`, `mi`, `if`, `tc`, operadores matemáticos y lógicos
+- Fórmulas entre `$ ... $` con funciones `df`, `bi`, `wi`, `mi`, `gv`, `if`, `tc`, operadores matemáticos y lógicos
 - Editor de fórmulas **centralizado por categorías** (estilo KLWP)
 - Fuentes de texto + **fuentes de íconos** (TTF+JSON estilo IcoMoon), galería online y reasignación de nombres climáticos
 - Tamaño, color, borde, rotación, opacidad, **alineación 3×3** (LEFT/CENTER/RIGHT × TOP/MIDDLE/BOTTOM)
@@ -103,7 +134,6 @@ Capa de texto/fórmulas inspirada en KLWP/KWGT:
 
 Ver tabla completa de fórmulas más abajo.
 
-
 ### Animaciones (Animaciones)
 
 Sistema de animaciones por capa inspirado en motores de themes (reacciones + acciones):
@@ -111,13 +141,13 @@ Sistema de animaciones por capa inspirado en motores de themes (reacciones + acc
 | Concepto | Descripción |
 |----------|-------------|
 | **Capa objetivo** | Video-BG, Video-OL, Clock-OL, cualquier imagen o widget |
-| **Reacciones** | Desbloquear, Bucle, Bucle con reversa, Desplazamiento del launcher (pantalla N), Giroscopio (ángulo), Visibilidad del wallpaper, **Fórmula** (`$if(..., 1, 0)$`) |
+| **Reacciones** | Desbloquear, Bucle, Bucle con reversa, Desplazamiento del launcher (pantalla N), Giroscopio (ángulo), Visibilidad del wallpaper, **Fórmula** (`$if(..., 1, 0)$` o `$gv(Nombre)$`) |
 | **Acciones** | Desplazamiento, Desplazamiento invertido, Acercar, Alejar, Aparecer, Desaparecer, Rotación |
 | **Física** | Velocidad y aceleración/desaceleración en perfil triangular (pico de velocidad a mitad de recorrido) |
 | **Retorno** | Checkbox opcional de retorno con animación invertida (no aplica a bucle / bucle con reversa) |
 | **Rotación de reloj** | En bucle + rotación: manecillas de hora / minutos / segundos, paso a paso o continuo |
-| **Fórmulas de reacción** | Diálogo con botones **Funciones** (`df`, `wi`, `bi`, `if`) y **Variables globales** (tokens de fecha, batería, clima, íconos y **`locked`** = 1 bloqueado / 0 desbloqueado) |
-| **Rotación instantánea (giroscopio)** | Checkbox **Rotación instantánea directa**: la capa sigue el inclinómetro en tiempo real. **Invertir rotación** para alinear al suelo real (efecto brújula). **Grados de precisión** (0–10°) con histéresis (±N, saltos de 2N°). Velocidad y aceleración con el **mismo perfil triangular** que la rotación manual. |
+| **Fórmulas de reacción** | Diálogo con **Funciones** (`df`, `wi`, `bi`, `if`, `gv`) y **Variables globales** (fecha, batería, clima, íconos, **`locked`**, bools compartidos) |
+| **Rotación instantánea (giroscopio)** | Checkbox **Rotación instantánea directa**: la capa sigue el inclinómetro en tiempo real. **Invertir rotación** para alinear al suelo real (efecto brújula). **Grados de precisión** (0–10°) con histéresis. Velocidad y aceleración con el mismo perfil triangular que la rotación manual. |
 
 El desplazamiento, zoom y fade del **reloj** se interpolan a **~60 FPS** (el bitmap del reloj sigue regenerándose ~1 vez por segundo). Video-BG, Video-OL, imágenes y widgets también reciben transformaciones de animación en el pipeline OpenGL.
 
@@ -143,7 +173,7 @@ Post-procesado por capa (OpenGL), aplicable a **Video-BG**, **Video-OL**, **Cloc
 - **Siempre** — activo permanentemente (default)
 - **Desbloquear** — solo con el dispositivo desbloqueado
 - **Desplazamiento Bg** — solo en la pantalla N del launcher
-- **Fórmula** — solo si la expresión evalúa a `1` / `true`
+- **Fórmula** — solo si la expresión evalúa a `1` / `true` (incluye `$gv(...)$`)
 
 Las texturas de máscara persisten al cambiar de app / recrear el contexto GL. El aspect de la máscara en videos respeta el modo Stretch/Fit/Fill/Original del video.
 
@@ -164,6 +194,7 @@ Checkbox en el título de cada card (**activado por defecto**). Al destildar, es
 
 - Audio del propio video o **pista externa** por capa (fondo y overlay)
 - Volumen independiente y mute
+- **Sonido al desbloquear** (tab Playback): reproduce un audio una sola vez al desbloquear
 
 ### Proyectos y galerías
 
@@ -198,6 +229,7 @@ Checkbox en el título de cada card (**activado por defecto**). Al destildar, es
 | **Kotlin** | 2.x |
 | **Motor gráfico** | OpenGL ES 2.0 + EGL |
 | **Video / audio** | AndroidX Media3 (ExoPlayer) + MediaPlayer |
+| **Globals (opcional)** | Romaster Launcher ≥ 1.9.279, misma firma |
 
 ---
 
@@ -221,13 +253,15 @@ Para usar el live wallpaper:
 2. Guarda el proyecto  
 3. Ajustes del sistema → Fondo de pantalla → Live wallpapers → **Romaster LiveWall Engine (GL)**  
 
+Para **variables globales** con el Launcher: instalá primero Romaster Launcher (misma firma), luego LiveWall.
+
 ---
 
 ## Estructura del código
 
 ```
 app/src/main/java/com/romaster/livewallengine/
-├── MainActivity.kt / SplashActivity.kt
+├── MainActivity.kt / SplashActivity.kt / LiveWallApp.kt
 ├── model/          # WallpaperProject, capas, clock, cues, formatos
 ├── project/        # ProjectManager, DefaultProject
 ├── render/         # GL*, ClockRenderer, shaders, blur, capas de imagen
@@ -236,13 +270,17 @@ app/src/main/java/com/romaster/livewallengine/
 ├── wallpaper/      # GLWallpaperService (+ Video / Canvas)
 ├── storage/        # ZIP import/export, directorios
 ├── gallery/        # ProjectGallery, FontGallery, IconFontGallery
-├── formula/        # FormulaEngine (df, bi, wi, mi, if, tc, math)
+├── formula/        # FormulaEngine (df, bi, wi, mi, gv, if, tc, math)
 ├── effect/         # EffectEngine, máscaras, FX de color
 ├── animation/      # AnimationEngine, reacciones y acciones
+├── globals/        # SharedGlobalsStore (fachada ContentProvider)
 ├── weather/        # WeatherProvider (Open-Meteo)
 ├── ui/             # WallpaperPreviewView, diálogos
 ├── font/           # FontStorage, IconFontStorage, FontManager (variables)
 └── debug/          # FileLogger
+
+com/romaster/sharedglobals/
+└── SharedGlobalsClient.kt   # Cliente del ContentProvider del Launcher
 ```
 
 ### Pestañas del editor
@@ -255,8 +293,9 @@ app/src/main/java/com/romaster/livewallengine/
 | **Clock-OL** | Formatos, fuentes, variables, multicolor, cristal, reflejo, blur, posición, bordes |
 | **Pics-OL** | Capas de imagen, orden Z, soft start, lock/launcher (+ fade-out opcional) |
 | **Widgets-OL** | Fórmulas KLWP-like, progreso, música (`mi`), fuentes texto/íconos, alineación 3×3, clima, batería |
-| **Animaciones** | Reacciones + acciones por capa (videos, reloj, imágenes, widgets), fórmulas con `locked` |
+| **Animaciones** | Reacciones + acciones por capa (videos, reloj, imágenes, widgets), fórmulas con `locked` y `gv` |
 | **Efectos** | Saturación, invertir, solarizar, tinte, matiz (auto), máscara de recorte; reacciones Siempre / Desbloquear / Launcher / Fórmula |
+| **Globals** | Variables bool compartidas con Romaster Launcher; switch, fórmulas `gv`, crear/eliminar |
 | **Proyecto** | Guardar, importar, exportar, nuevo, galería de wallpapers |
 | **Settings** | Idioma, limpiar fuentes, información del dispositivo, Acerca de |
 
@@ -285,9 +324,6 @@ proyecto.zip
 | **GLWallpaperService** | Motor completo OpenGL (**recomendado**) |
 | **VideoWallpaperService** | Variante más simple basada en video |
 | **CanvasWallpaperService** | Variante Canvas 2D |
-
----
-
 
 ---
 
@@ -321,9 +357,13 @@ Sintaxis inspirada en KLWP. El texto **fuera** de `$...$` es literal (incluye sa
 | `$wi(humidity)$` | Humedad relativa % |
 | `$wi(wind)$` | Viento |
 | `$wi(feels)$` / `$wi(feelsc)$` | Sensación térmica |
+| `$mi(...)$` | Metadatos de música en reproducción (título, artista, álbum, estado, carátula, …) |
+| `$gv(Nombre)$` | Bool compartido con Romaster Launcher (`1` / `0`) |
+| `$gv(Nombre)<-1$` | Asigna `true` al bool compartido |
+| `$gv(Nombre)<-0$` | Asigna `false` al bool compartido |
 | `$if(cond, sí, no)$` | Condicional; el branch elegido se evalúa de nuevo |
 | `$"texto"$` | Literal: no se calcula (ej. `$"20*2+5"$` → `20*2+5`) |
-| `$locked$` / `locked` | `1` si el dispositivo (o la simulación) está bloqueado, `0` si no — útil en animaciones y widgets |
+| `$locked$` / `locked` | `1` si el dispositivo (o la simulación) está bloqueado, `0` si no |
 
 ### Operadores y condiciones
 
@@ -343,13 +383,15 @@ Bat: $bi(level)$%
 $if(bi(level)<20, LOW, OK)$
 $wi(icon)$   → RAIN  (o el glifo si usás fuente de íconos)
 $df(yyyy)+4$
+$gv(Wallpaper SW)$
+$if(gv(Wallpaper SW)=1, ON, OFF)$
+$gv(Wallpaper SW)<-1$
 ```
 
 Claves de clima (`$wi(icon)$`) alineadas con KLWP:  
 `CLEAR`, `PCLOUDY`, `MCLOUDY`, `FOG`, `WINDY`, `RAIN`, `SHOWER`, `SLEET`, `SNOW`, `LSNOW`, `HAIL`, `TSTORM`, `TSHOWER`, `TORNADO`, `UNKNOWN`.
 
 ---
-
 
 ### Idiomas
 
@@ -364,7 +406,7 @@ Claves de clima (`$wi(icon)$`) alineadas con KLWP:
 
 - Selector de color sobre frames del video overlay
 - Botón **Editar HEX** para introducir el color manualmente
-- Muestreo denso de frames (`OPTION_CLOSEST`) al mover el slider de tiempo
+- Muestreo denso de frames al mover el slider de tiempo
 
 ---
 
@@ -375,13 +417,22 @@ Claves de clima (`$wi(icon)$`) alineadas con KLWP:
 - **Media3 ExoPlayer** + MediaPlayer  
 - **Kotlinx Serialization** (`project.json`)  
 - **ColorPickerView** (Skydoves)  
+- **ContentProvider / ContentObserver** para globales compartidas con Romaster Launcher  
 - Procesado en segundo plano del reloj (bitmap buffer) y blur de backdrop  
 - Ciclo de vida del surface con generaciones de **RenderThread**  
 
 ---
 
-
 ## Historial de versiones
+
+### 1.0.0-beta9
+
+- **Shared Globals** con Romaster Launcher vía ContentProvider (sin archivos en Documents)
+- Tab **Globals**: lista unificada, switch, fórmulas `gv`, crear/renombrar/eliminar
+- `$gv(Nombre)$` y `$gv(Nombre)<-valor$` en widgets, animaciones y efectos
+- ContentObserver para actualización en tiempo real entre apps
+- UI de globals simplificada (sin modos listen/write/shared)
+- Documentación de integración Launcher ↔ LiveWall
 
 ### 1.0.0-beta3
 
@@ -458,3 +509,5 @@ Licensed under the Apache License 2.0
 **Romaster** ([@Romaster1985](https://github.com/Romaster1985))
 
 Ideas, issues y pull requests son bienvenidos.
+
+English version: [README-EN.md](README-EN.md)
